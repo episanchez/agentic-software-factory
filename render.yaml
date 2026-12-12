@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: paperclip-software-factory
+    runtime: image
+    image:
+      # Paperclip 2026.1207.0
+      url: ghcr.io/paperclipai/paperclip@sha256:587d4519df5ddeb56b1f23f69692211f959b6ce7ed64dab8c91e8bec89d114f2
+    region: frankfurt
+    plan: standard
+    healthCheckPath: /api/health
+    disk:
+      name: paperclip-data
+      mountPath: /paperclip
+      sizeGB: 10
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: paperclip-postgres
+          property: connectionString
+      - key: PAPERCLIP_BIND
+        value: lan
+      - key: PAPERCLIP_HOME
+        value: /paperclip
+      - key: PAPERCLIP_DEPLOYMENT_MODE
+        value: authenticated
+      - key: PAPERCLIP_DEPLOYMENT_EXPOSURE
+        value: public
+      - key: PAPERCLIP_AUTH_BASE_URL_MODE
+        value: explicit
+      - key: PAPERCLIP_PUBLIC_URL
+        sync: false
+      - key: PAPERCLIP_MIGRATION_AUTO_APPLY
+        value: "true"
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: PAPERCLIP_AGENT_JWT_SECRET
+        generateValue: true
+      - key: PAPERCLIP_TOOL_ACTION_SIGNING_SECRET
+        generateValue: true
+
+databases:
+  - name: paperclip-postgres
+    region: frankfurt
+    plan: basic-1gb
+    databaseName: paperclip
+    user: paperclip
+    ipAllowList: []
